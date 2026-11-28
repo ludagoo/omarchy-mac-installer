@@ -54,7 +54,7 @@ layout, so they stay:
   (bputil, kmutil, bless), and the `aura` command's name.
 
 Measured on a test Mac Studio (macOS 14.5, CLT 16.2, preview build of
-`6dcf34a`, `OUT/screens/install/names.txt`):
+`2b149d1`, `OUT/screens/install/names.txt`):
 
 | What macOS reports | Value |
 | --- | --- |

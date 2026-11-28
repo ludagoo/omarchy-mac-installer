@@ -5,7 +5,7 @@ is `/opt/smartroom/room-controller` (`smartroom-controller.service`). A
 release moves a package that already has the new name off the previous
 paths. `smartroom/main` is not the line rooms build from.
 
-`smartroom/edge` (this branch) is `smartroom/main` at `ea01d43` plus the edge
+`smartroom/edge` (this branch) is `smartroom/main` at `6681653` plus the edge
 boot chain (m1n1-aurora, kernel 7.2, the smartroom-3 image, then the edge
 boot chain). Do not merge this branch back into `smartroom/main`.
 
