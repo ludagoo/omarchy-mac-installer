@@ -5,7 +5,15 @@
 # COMMIT defaults to the tip of omarchy-mac-pkgs smartroom/edge. Packages are
 # signed with the local SmartRoom package key (SMARTROOM_PKG_KEY, a gpg
 # fingerprint in the builder's keyring; its secret never leaves the build host).
-# OUT gets repo/ (packages, signatures, smartroom.db), key.asc and key.fpr.
+# OUT gets repo/ (packages, signatures, smartroom.db), key.asc, key.fpr and
+# SOURCE (the pkgs and firmware commits it was built from).
+#
+# smartroom-release is built from the firmware repository, pinned like the pkgs
+# commit: SMARTROOM_FIRMWARE_REPO is its git URL (default the GitHub repository)
+# or a local checkout directory (a release workflow's own checkout), and
+# SMARTROOM_FIRMWARE_COMMIT the commit or ref to build (default origin/omarchy-base
+# for a URL, HEAD for a directory). The package is built from that commit, never
+# from a directory's working tree.
 #
 # The files smartroom/room/prebuilt.sha256 pins (the room browser) are not
 # built here: SMARTROOM_ROOM_PACKAGES is a directory that holds them, and each
@@ -22,6 +30,27 @@ git clone -q "$pkgs_repo" "$src/pkgs"
 git -C "$src/pkgs" checkout -q "${commit:-origin/smartroom/edge}"
 commit=$(git -C "$src/pkgs" rev-parse HEAD)
 date=$(TZ=UTC0 git -C "$src/pkgs" show -s --format=%cd --date=format-local:%Y%m%d HEAD)
+fw_repo=${SMARTROOM_FIRMWARE_REPO:-https://github.com/ludagoo/smartroomcontrollerfirmware.git}
+if [[ -d $fw_repo ]]; then
+  # makepkg clones git+file:// URLs; give it the repository's top, not a subdirectory.
+  if [[ $(git -C "$fw_repo" rev-parse --is-bare-repository) == true ]]; then
+    fw_git=$(git -C "$fw_repo" rev-parse --absolute-git-dir)
+  else
+    fw_git=$(git -C "$fw_repo" rev-parse --show-toplevel)
+  fi
+  fw_repo_url=file://$fw_git
+  fw_ref=${SMARTROOM_FIRMWARE_COMMIT:-HEAD}
+else
+  fw_repo_url=$fw_repo
+  git clone -q "$fw_repo" "$src/fw"
+  fw_git=$src/fw
+  git -C "$fw_git" checkout -q "${SMARTROOM_FIRMWARE_COMMIT:-origin/omarchy-base}"
+  fw_ref=HEAD
+fi
+fw_commit=$(git -C "$fw_git" rev-parse --verify "$fw_ref^{commit}")
+fw_date=$(TZ=UTC0 git -C "$fw_git" show -s --format=%cd --date=format-local:%Y%m%d "$fw_commit")
+[[ $fw_commit =~ ^[0-9a-f]{40}$ && $fw_date =~ ^[0-9]{8}$ ]] ||
+  { echo "cannot resolve the firmware commit ($fw_repo $fw_ref)" >&2; exit 1; }
 mkdir -p "$out/repo"
 packages=(smartroom-omarchy-helpers omarchy-mac-boot smartroom-boot-os smartroom-release)
 # The edge branch also builds aura, linux-aurora and (when the pkgs branch has
@@ -59,6 +88,7 @@ fi
 for pkg in "${packages[@]}"; do
   cp -a "$src/pkgs/smartroom/pkgbuilds/$pkg" "$src/$pkg"
   (cd "$src/$pkg" && SMARTROOM_MAC_PKGS_COMMIT=$commit SMARTROOM_MAC_PKGS_DATE=$date \
+    SMARTROOM_FIRMWARE_REPO=$fw_repo_url SMARTROOM_FIRMWARE_COMMIT=$fw_commit SMARTROOM_FIRMWARE_DATE=$fw_date \
     PKGDEST="$out/repo" makepkg --force --cleanbuild --syncdeps --noconfirm --sign --key "$key")
 done
 # The network camera module (v4l2loopback-aurora) is built for exactly the kernel
@@ -91,5 +121,5 @@ repo-add -q "$out/repo/smartroom.db.tar.gz" "$out"/repo/*.pkg.tar.*[!g]
 cp --remove-destination "$out/repo/smartroom.db.tar.gz" "$out/repo/smartroom.db"
 gpg --armor --export "$key" >"$out/key.asc"
 printf '%s\n' "$key" >"$out/key.fpr"
-printf 'omarchy_mac_pkgs_commit=%s\n' "$commit" >"$out/SOURCE"
+printf 'omarchy_mac_pkgs_commit=%s\nsmartroom_firmware_commit=%s\n' "$commit" "$fw_commit" >"$out/SOURCE"
 ls -l "$out/repo"

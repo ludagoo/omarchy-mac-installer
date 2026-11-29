@@ -147,7 +147,15 @@ list and the room's own files.
 
 ### Studio updates (smartroom-release)
 
-The image ships `smartroom-release` (ludagoo/omarchy-mac-pkgs, `smartroom/edge`) and
+The image ships `smartroom-release`, whose code lives in ludagoo/smartroomcontrollerfirmware
+and whose recipe is ludagoo/omarchy-mac-pkgs `smartroom/pkgbuilds/smartroom-release`.
+`build-packages` pins the firmware commit it is built from like the pkgs commit:
+`SMARTROOM_FIRMWARE_REPO` (a git URL, default the GitHub repository, or a local checkout
+directory, handed to makepkg as a `file://` URL) and `SMARTROOM_FIRMWARE_COMMIT` (default
+`origin/omarchy-base` for a URL, `HEAD` for a directory) resolve to the full commit and its
+UTC date, which every makepkg gets as `SMARTROOM_FIRMWARE_REPO`, `SMARTROOM_FIRMWARE_COMMIT`
+and `SMARTROOM_FIRMWARE_DATE`; the commit is recorded in `PKGS/SOURCE` as
+`smartroom_firmware_commit` (`test/build-packages-firmware-test.sh`). The image
 leaves the Mini's snapshot, boot-try, boot-commit and update tools off
 (`room/overlay-exclude`; the fw tools also refuse to run when
 `/etc/smartroom/omarchy-base` exists). `room/setup-run` points the Room Controller at
@@ -242,7 +250,7 @@ On a native aarch64 Arch Linux host with Docker:
 image-builder/bin/mac-image-inputs resolve INPUTS --channel-set --channel edge \
   --recovery-app REC --cache CACHE            # REC: OUT/recovery of smartroom/mac/build-recovery-app (patch 4)
 image-builder/bin/build-mac-image --inputs INPUTS --recovery-app REC --cache CACHE OUT       # stock (baseline)
-SMARTROOM_PKG_KEY=<fpr> smartroom/build-packages PKGS                                      # our packages
+SMARTROOM_PKG_KEY=<fpr> [SMARTROOM_FIRMWARE_REPO=FW] smartroom/build-packages PKGS          # our packages
 smartroom/build-image --inputs INPUTS --recovery-app REC --cache CACHE --packages PKGS \
   --firmware omarchy-base [--firmware-repo BUNDLE] --keys AUTHORIZED_KEYS \
   --release-base https://releases.example.invalid/studio OUT                               # SmartRoom release
@@ -252,7 +260,7 @@ sudo smartroom/release-pack OUT/*.zip REL/ID --id ID --work WORKDIR \
 bash bin/test-ci.sh                                                                        # full Linux test suite
 ```
 
-`desk-check` runs the image's own `smartroom-release check-root` on the image root (the root invariant, ludagoo/omarchy-mac-pkgs `smartroom-release`): no path a login id or the Room Controller user owns, nothing under `/etc`, `/usr` or `/opt` a system user owns, `/`, `/etc`, `/usr`, `/usr/*` and the sudoers root's and not group/other-writable, and `visudo -c` passes. The same command gates `build-release`, the room's trial and its integrity report; its exceptions are in that code with their reasons (the old `smartroom/room/owner-allow` is gone). It also fails if the image's Recovery app
+`desk-check` runs the image's own `smartroom-release check-root` on the image root (the root invariant, ludagoo/smartroomcontrollerfirmware `smartroom-release`): no path a login id or the Room Controller user owns, nothing under `/etc`, `/usr` or `/opt` a system user owns, `/`, `/etc`, `/usr`, `/usr/*` and the sudoers root's and not group/other-writable, and `visudo -c` passes. The same command gates `build-release`, the room's trial and its integrity report; its exceptions are in that code with their reasons (the old `smartroom/room/owner-allow` is gone). It also fails if the image's Recovery app
 (`esp/aurora/recovery`) is not the SmartRoom build or still shows Omarchy
 (`smartroom/recovery-branding app`).
 
