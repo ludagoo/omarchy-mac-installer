@@ -1,6 +1,7 @@
 #!/bin/bash
-# The room image ships smartroom-release and sheds the Mini's snapshot and update
-# tools, with the Room Controller pointed at smartroom-release.
+# The room image ships smartroom-release, leaves btrfs-lib.sh off, and still
+# sheds the retired Mini snapshot and update tools. The Room Controller is
+# pointed at smartroom-release.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 fail() { echo "not ok - $*" >&2; exit 1; }
@@ -20,6 +21,7 @@ pin=$(grep -n 'SMARTROOM_SNAPSHOT_HELPER=/usr/bin/smartroom-release' "$here/room
 run=$(grep -n 'bin/smartroom-studio-setup"$' "$here/room/setup-run" | tail -n1 | cut -d: -f1)
 ((pin < run)) || fail "the helper pin must be written before smartroom-studio-setup runs"
 for want in 'smartroom-release installed' 'Room Controller helper is smartroom-release' 'Mini snapshot/update tool absent' \
+            'btrfs library absent' \
             'smartroom-release trusts the release key' 'dev release keyring differs from production' \
             'dev release keyring is mode 0644'; do
   grep -q "$want" "$here/desk-check" || fail "desk-check must assert: $want"
@@ -41,6 +43,7 @@ excluded() {
   return $verdict
 }
 for dead in usr/local/sbin/smartroom-snapshot usr/local/bin/smartroom-snapshot usr/local/lib/smartroom/snapshot-lib.sh \
+            usr/local/lib/smartroom/btrfs-lib.sh \
             usr/local/sbin/smartroom-boot-try usr/local/sbin/smartroom-boot-commit usr/local/sbin/smartroom-update \
             etc/systemd/system/smartroom-controller.service.d/snapshot-helper.conf; do
   excluded "$dead" || fail "overlay-exclude must drop $dead"

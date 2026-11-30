@@ -27,14 +27,13 @@ for p in etc/sysctl.d/10-smartroom-panic.conf etc/systemd/system.conf.d/smartroo
          usr/lib/initcpio/hooks/smartroom-safety usr/local/sbin/smartroom-integrity \
          usr/local/sbin/smartroom-rollback usr/lib/systemd/system/smartroom-integrity.service \
          usr/lib/systemd/system/smartroom-integrity-periodic.timer \
-         usr/lib/systemd/system/smartroom-rollback-mark-good.service \
-         usr/lib/systemd/system/smartroom-rollback-mark-good.timer \
-         etc/systemd/system/timers.target.wants/smartroom-rollback-mark-good.timer etc/smartroom/integrity.conf; do
+         etc/smartroom/integrity.conf; do
   [[ $(check "$room" "$p") == kept ]] || fail "the Studio must get $p"
 done
 for p in boot/limine.conf etc/default/limine etc/mkinitcpio.conf etc/mkinitcpio.conf.d/90-omarchy.conf \
          etc/limine-entry-tool.d/smartroom.conf etc/limine-entry-tool.d/zz-smartroom-firmware.conf \
-         etc/pacman.conf usr/local/sbin/smartroom-efi-vars-save; do
+         etc/pacman.conf usr/local/sbin/smartroom-efi-vars-save \
+         usr/local/lib/smartroom/btrfs-lib.sh; do
   [[ $(check "$room" "$p") == excluded ]] || fail "Omarchy keeps $p"
 done
 echo "PASS overlay-exclude"
