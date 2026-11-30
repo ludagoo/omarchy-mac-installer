@@ -271,7 +271,7 @@ sys.exit(open(sys.argv[2], "rb").read() not in open(sys.argv[1], "rb").read())' 
   check "initramfs safety hook installed and in the mkinitcpio hooks" \
     bash -c 'test -f "$1/usr/lib/initcpio/install/smartroom-safety" && test -f "$1/usr/lib/initcpio/hooks/smartroom-safety" && grep -q smartroom-safety "$1/etc/mkinitcpio.conf.d/zz-smartroom-safety.conf"' _ "$m"
   check "integrity check on boot, periodic timer and rollback command" \
-    bash -c 'test -L "$1/multi-user.target.wants/smartroom-integrity.service" && test -L "$1/timers.target.wants/smartroom-integrity-periodic.timer" && test -L "$1/timers.target.wants/smartroom-rollback-mark-good.timer" && test -x "$2/usr/local/sbin/smartroom-rollback"' _ "$m/etc/systemd/system" "$m"
+    bash -c 'test -L "$1/multi-user.target.wants/smartroom-integrity.service" && test -L "$1/timers.target.wants/smartroom-integrity-periodic.timer" && test -x "$2/usr/local/sbin/smartroom-rollback"' _ "$m/etc/systemd/system" "$m"
   meta=$(dirname -- "$zip")/installer_data.json
   if [[ -f $meta ]]; then
     check "picker and stub name: installer_data.json says SmartRoom Firmware" \
@@ -297,7 +297,8 @@ sys.exit(open(sys.argv[2], "rb").read() not in open(sys.argv[1], "rb").read())' 
   # smartroom_room_timezone, default UTC. A release build does not set SMARTROOM_TIMEZONE.
   check "timezone UTC" test "$(readlink "$m/etc/localtime" | sed 's|^\.\./|/|')" = /usr/share/zoneinfo/UTC
   check "snapshots left to Omarchy" test -e "$m/etc/smartroom/omarchy-base"
-  # Updates and rollback: smartroom-release (aura-try), not the Mini's snapshot tools.
+  # Updates and rollback: smartroom-release (aura-try). The Mini's snapshot tools
+  # are retired, and btrfs-lib.sh stays off so snapshots stay Omarchy's.
   check "smartroom-release installed" test -x "$m/usr/bin/smartroom-release"
   check "smartroom-release health service enabled at sysinit" test -L "$m/usr/lib/systemd/system/sysinit.target.wants/smartroom-release-health.service" -o -L "$m/etc/systemd/system/sysinit.target.wants/smartroom-release-health.service"
   check "smartroom-release trusts the release key" test -s "$m/usr/share/smartroom/release-keyring.gpg"
@@ -316,6 +317,8 @@ sys.exit(open(sys.argv[2], "rb").read() not in open(sys.argv[1], "rb").read())' 
            usr/local/sbin/smartroom-boot-commit usr/local/sbin/smartroom-update usr/local/lib/smartroom/snapshot-lib.sh; do
     check "Mini snapshot/update tool absent: $f" bash -c '[[ ! -e $1 && ! -L $1 ]]' _ "$m/$f"
   done
+  check "btrfs library absent (snapshots are Omarchy's and smartroom-release's)" \
+    bash -c '[[ ! -e $1 && ! -L $1 ]]' _ "$m/usr/local/lib/smartroom/btrfs-lib.sh"
   check "no owner provisioning armed" test ! -e "$m/var/lib/omarchy/provisioning/pending"
   check "/etc/hosts world-readable (systemd-resolved runs as its own user)" test "$(stat -c %a "$m/etc/hosts")" = 644
   # Adoption rewrites /etc/hosts with the image's own script; run it on a scratch /etc.

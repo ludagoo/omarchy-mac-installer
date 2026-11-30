@@ -44,9 +44,6 @@ EOF
   printf 'PasswordAuthentication no\n' >"$r/etc/ssh/sshd_config.d/99-smartroom.conf"
   cat >"$r/etc/sudoers.d/smartroomcontroller" <<'EOF'
 # Only the Room Controller's commands; never ALL.
-Cmnd_Alias SR_SNAPSHOT = \
-    /usr/local/bin/smartroom-snapshot ^(status|list) --json$, \
-    /usr/local/bin/smartroom-snapshot ^(protect|unprotect|delete) [0-9]+ --json$
 Cmnd_Alias SR_ROLLBACK = \
     /usr/local/bin/smartroom-rollback ^status --json$, \
     /usr/local/sbin/smartroom-rollback ^status --json$
@@ -54,7 +51,7 @@ Cmnd_Alias SR_RELEASE = \
     /usr/bin/smartroom-release ^(status|list) --json$, \
     /usr/bin/smartroom-release ^restore [0-9]+ --no-reboot --json$
 Cmnd_Alias SR_REBOOT = /usr/bin/systemctl reboot
-smartroomcontroller ALL=(root) NOPASSWD: SR_SNAPSHOT, SR_ROLLBACK, SR_RELEASE, SR_REBOOT
+smartroomcontroller ALL=(root) NOPASSWD: SR_ROLLBACK, SR_RELEASE, SR_REBOOT
 EOF
   printf '[Login]\n#HandlePowerKey=poweroff\n' >"$r/usr/lib/systemd/logind.conf"
   printf '[Login]\nHandlePowerKey=poweroff\n' >"$r/usr/lib/systemd/logind.conf.d/10-vendor.conf"
@@ -96,9 +93,9 @@ must_fail "alarm unlocked" "alarm password locked" \
 must_fail "in wheel" "not in wheel" \
   sed -i 's/^wheel:x:998:alarm$/wheel:x:998:alarm,smartroomcontroller/' "$r/etc/group"
 must_fail "NOPASSWD: ALL" "grants no ALL command" \
-  sed -i 's/NOPASSWD: SR_SNAPSHOT, SR_ROLLBACK, SR_RELEASE, SR_REBOOT/NOPASSWD: ALL/' "$r/etc/sudoers.d/smartroomcontroller"
+  sed -i 's/NOPASSWD: SR_ROLLBACK, SR_RELEASE, SR_REBOOT/NOPASSWD: ALL/' "$r/etc/sudoers.d/smartroomcontroller"
 must_fail "ALL after a list" "grants no ALL command" \
-  sed -i 's/NOPASSWD: SR_SNAPSHOT, SR_ROLLBACK, SR_RELEASE, SR_REBOOT/NOPASSWD: SR_SNAPSHOT, ALL/' "$r/etc/sudoers.d/smartroomcontroller"
+  sed -i 's/NOPASSWD: SR_ROLLBACK, SR_RELEASE, SR_REBOOT/NOPASSWD: SR_ROLLBACK, ALL/' "$r/etc/sudoers.d/smartroomcontroller"
 must_fail "(ALL) ALL on a continued line" "grants no ALL command" \
   bash -c 'printf "smartroomcontroller ALL=\\\\\n  (ALL) ALL\n" >>"$1"' _ "$r/etc/sudoers.d/smartroomcontroller"
 must_fail "a shell in sudoers" "no shell" \
@@ -107,6 +104,8 @@ must_fail "pacman in sudoers" "no shell" \
   sed -i 's|^Cmnd_Alias SR_REBOOT = .*|Cmnd_Alias SR_REBOOT = /usr/bin/systemctl reboot, /usr/bin/pacman|' "$r/etc/sudoers.d/smartroomcontroller"
 must_fail "no reboot rule" "systemctl reboot" \
   sed -i 's|^Cmnd_Alias SR_REBOOT = .*|Cmnd_Alias SR_REBOOT = /usr/bin/true|' "$r/etc/sudoers.d/smartroomcontroller"
+must_fail "retired snapshot tool" "retired snapshot tool" \
+  bash -c 'printf "Cmnd_Alias SR_SNAPSHOT = /usr/local/bin/smartroom-snapshot ^status --json\$\n" >>"$1"' _ "$r/etc/sudoers.d/smartroomcontroller"
 must_fail "no sbin smartroom-rollback rule" "smartroom-rollback status --json" \
   sed -i '/\/usr\/local\/sbin\/smartroom-rollback/d' "$r/etc/sudoers.d/smartroomcontroller"
 must_fail "foot installed" "foot not installed" mkdir -p "$r/var/lib/pacman/local/foot-1.20-1"

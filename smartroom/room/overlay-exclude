@@ -17,19 +17,18 @@ etc/sysctl.d/10-smartroom-panic.conf
 etc/modprobe.d/smartroom-boot-safety.conf
 etc/modules-load.d/smartroom-boot-safety.conf
 etc/systemd/system.conf.d/smartroom-watchdog.conf
-# Snapshots, boot counting and EFI variables: Omarchy's (@factory, snapper,
-# limine-snapper-sync, omarchy-mac-efi-vars).
+# Snapshots and EFI variables: Omarchy's (@factory, snapper,
+# limine-snapper-sync, omarchy-mac-efi-vars). The firmware's btrfs and
+# snapper helpers live in btrfs-lib.sh. The Studio image leaves that library
+# off; first boot and the studio setup treat it as optional and leave
+# snapshots to Omarchy and smartroom-release.
 etc/limine-snapper-sync.conf
 etc/snap-pac.ini
 etc/snapper/config-templates/*
-etc/systemd/system/boot-complete.target.requires/smartroom-boot-commit.service
-etc/systemd/system/multi-user.target.wants/smartroom-boot-commit.service
-etc/systemd/system/smartroom-boot-commit.service
-etc/systemd/system/multi-user.target.wants/smartroom-snapshot-recover.service
-usr/lib/systemd/system/smartroom-snapshot-recover.service
 etc/systemd/system/shutdown.target.wants/smartroom-efi-vars.service
 usr/lib/systemd/system/smartroom-efi-vars.service
 usr/local/sbin/smartroom-efi-vars-save
+usr/local/lib/smartroom/btrfs-lib.sh
 # Packages: the image's pacman.conf and mirror list are Omarchy's stable template.
 etc/pacman.conf
 etc/pacman.d/*
@@ -45,8 +44,10 @@ etc/pacman.d/*
 !etc/mkinitcpio.conf.d/zz-smartroom-safety.conf
 # Updates and rollback on a Studio are smartroom-release (a watchdog-guarded aura-try
 # trial of a whole release). The Mini's snapshot, boot-try, boot-commit and update
-# tools and the Room Controller's pin to them are not on this image; setup-run pins the Room
-# Controller to smartroom-release instead.
+# tools are retired; these lines still drop them so an older firmware checkout
+# cannot install them. setup-run pins the Room Controller to smartroom-release.
+# The overlay's snapshot-helper.conf is that same pin and is left out, so
+# setup-run's write is the one on the image.
 usr/local/sbin/smartroom-snapshot
 usr/local/bin/smartroom-snapshot
 usr/local/lib/smartroom/snapshot-lib.sh

@@ -59,8 +59,8 @@ check "sudoers.d/$user present" test -s "$sudoers"
 check "sudoers.d/$user grants no ALL command" bash -c "$(declare -f rules); ! rules \"\$1\" | grep -Eq '$broad'" _ "$sudoers"
 check "sudoers.d/$user grants no shell, editor, interpreter or pacman" bash -c "$(declare -f rules); ! rules \"\$1\" | grep -Eq '$shells'" _ "$sudoers"
 check "sudoers.d/$user grants systemctl reboot" bash -c "$(declare -f rules); rules \"\$1\" | grep -q '/usr/bin/systemctl reboot'" _ "$sudoers"
-check "sudoers.d/$user pins the snapshot helper's arguments (regex)" \
-  bash -c "$(declare -f rules); rules \"\$1\" | grep -qF '/usr/local/bin/smartroom-snapshot ^'" _ "$sudoers"
+check "sudoers.d/$user does not grant the retired snapshot tool" \
+  bash -c "$(declare -f rules); ! rules \"\$1\" | grep -q smartroom-snapshot" _ "$sudoers"
 check "sudoers.d/$user pins smartroom-rollback status --json (regex)" \
   bash -c "$(declare -f rules); rules \"\$1\" | grep -qF '/usr/local/bin/smartroom-rollback ^status --json$' && rules \"\$1\" | grep -qF '/usr/local/sbin/smartroom-rollback ^status --json$'" _ "$sudoers"
 check "sudoers.d/$user pins smartroom-release status/list/restore (regex)" \
@@ -73,6 +73,8 @@ if (( EUID == 0 )) && [[ -x $r/usr/bin/sudo && -e $r/proc/self ]]; then
   check "sudo -l -U $user: systemctl reboot" grep -q '/usr/bin/systemctl reboot' <<<"$list"
   check "sudo -l -U $user: smartroom-rollback status --json" \
     bash -c 'grep -qF "/usr/local/bin/smartroom-rollback ^status --json$" <<<"$1" && grep -qF "/usr/local/sbin/smartroom-rollback ^status --json$" <<<"$1"' _ "$list"
+  check "sudo -l -U $user: no retired smartroom-snapshot" \
+    bash -c '! grep -q smartroom-snapshot <<<"$1"' _ "$list"
   if [[ -x $r/usr/bin/smartroom-release ]]; then
     check "sudo -l -U $user: smartroom-release" grep -qF '/usr/bin/smartroom-release ^' <<<"$list"
   fi

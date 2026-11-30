@@ -52,11 +52,14 @@ while IFS= read -r -d '' rel; do
 done < <(cd "$fw/overlay" && find . -mindepth 1 \( -type f -o -type l \) -print0)
 
 # The flag our first boot and first-connect read: snapshots are Omarchy's.
+# btrfs-lib.sh is in overlay-exclude. First boot and the studio setup treat
+# that library as optional and leave snapshots to Omarchy and smartroom-release.
 install -d -m 0755 /etc/smartroom
 : >/etc/smartroom/omarchy-base
-# The Room Controller's update and rollback helper is smartroom-release (the Mini's
-# snapshot tool is in overlay-exclude). Written before the studio setup, whose
-# product contract requires this pin on an Omarchy-base image.
+# The Room Controller's update and rollback helper is smartroom-release.
+# Written before the studio setup, whose product contract requires this pin
+# on an Omarchy-base image. The overlay's snapshot-helper.conf is the same
+# pin and is left out, so this write is the one on the image.
 install -d -m 0755 /etc/systemd/system/smartroom-controller.service.d
 printf '[Service]\nEnvironment=SMARTROOM_SNAPSHOT_HELPER=/usr/bin/smartroom-release\n' \
   >/etc/systemd/system/smartroom-controller.service.d/snapshot-helper.conf
