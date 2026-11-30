@@ -93,7 +93,7 @@ REQUIRED_MEMBERS = {
 }
 # A lab image's payload says so in its name (-lab-), so it never passes for a release payload.
 PAYLOAD_NAME = re.compile(
-    r"^(?:omarchy|smartroom-firmware)-\d{4}\.\d{2}\.\d{2}-aarch64-apple-silicon-mac-(edge|rc|stable)(-lab)?-os-package\.zip$"
+    r"^(?:omarchy|smartroomcontroller-firmware)-\d{4}\.\d{2}\.\d{2}-aarch64-apple-silicon-mac-(edge|rc|stable)(-lab)?-os-package\.zip$"
 )
 LANES = ("edge", "rc", "stable")
 # smartroom: the SmartRoom fork's headless image (--smartroom), payload checks only.
@@ -246,7 +246,7 @@ def check_payload(lane: str, package: Path, installer_data: Path, profile: str =
     require(match is not None and match.group(1) == lane, f"{name} is not a {lane} mac image payload name")
     require((match.group(2) == "-lab") == (profile == "lab"),
             f"{name} {'does not name' if profile == 'lab' else 'names'} a lab image")
-    require(name.startswith("smartroom-firmware-") == (profile == "smartroom"),
+    require(name.startswith("smartroomcontroller-firmware-") == (profile == "smartroom"),
             f"{name} does not match the {profile} profile")
     try:
         metadata = json.loads(installer_data.read_text(encoding="utf-8"))

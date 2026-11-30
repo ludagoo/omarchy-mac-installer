@@ -31,7 +31,7 @@ for p in etc/sysctl.d/10-smartroom-panic.conf etc/systemd/system.conf.d/smartroo
   [[ $(check "$room" "$p") == kept ]] || fail "the Studio must get $p"
 done
 for p in boot/limine.conf etc/default/limine etc/mkinitcpio.conf etc/mkinitcpio.conf.d/90-omarchy.conf \
-         etc/limine-entry-tool.d/smartroom.conf etc/limine-entry-tool.d/zz-smartroom-firmware.conf \
+         etc/limine-entry-tool.d/smartroom.conf etc/limine-entry-tool.d/zz-smartroomcontroller-firmware.conf \
          etc/pacman.conf usr/local/sbin/smartroom-efi-vars-save \
          usr/local/lib/smartroom/btrfs-lib.sh; do
   [[ $(check "$room" "$p") == excluded ]] || fail "Omarchy keeps $p"

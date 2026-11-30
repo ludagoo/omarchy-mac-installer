@@ -10,7 +10,7 @@ fail() { echo "not ok - $*" >&2; exit 1; }
 mkdir -p "$t/bin" "$t/image" "$t/engine"
 sha=$(printf 'a%.0s' {1..64})
 printf '%s\n' "$sha" >"$t/image/SHA256"
-printf 'zip\n' >"$t/image/smartroom-firmware-test-os-package.zip"
+printf 'zip\n' >"$t/image/smartroomcontroller-firmware-test-os-package.zip"
 printf '{}\n' >"$t/image/installer_data.json"
 printf '#!/bin/bash\nexit 0\n' >"$t/engine/engine-install"
 chmod +x "$t/engine/engine-install"

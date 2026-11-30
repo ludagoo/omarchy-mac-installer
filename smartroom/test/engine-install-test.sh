@@ -330,7 +330,7 @@ python3 -c 'import plistlib,sys; open(sys.argv[1],"wb").write(plistlib.dumps({"o
   "$t/preboot/$GROUP/var/db/AdminUserRecoveryInfo.plist"
 
 # ---- the image (as the builder writes it) and a firstboot.env -------------
-pkgname=smartroom-firmware-2026.11.17-aarch64-apple-silicon-mac-stable-os-package.zip
+pkgname=smartroomcontroller-firmware-2026.11.17-aarch64-apple-silicon-mac-stable-os-package.zip
 echo payload >"$t/img/$pkgname"
 psha=$(sha256sum "$t/img/$pkgname" | cut -d' ' -f1)
 python3 - "$t/img/installer_data.json" "$pkgname" <<'PY'

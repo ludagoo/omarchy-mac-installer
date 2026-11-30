@@ -79,7 +79,7 @@ echo uki >"$p/esp/EFI/Linux/omarchy_linux-aurora.efi"
 head -c 4194304 /dev/urandom >"$p/boot.img"; head -c 8388608 /dev/urandom >"$p/root.img"
 echo m1n1 >"$p/esp/m1n1/boot.bin"; echo j700 >"$p/esp/m1n1/boot-j700.bin"; echo limine >"$p/esp/EFI/BOOT/BOOTAA64.EFI"
 printf '/+SmartRoom Firmware\n  cmdline: root=UUID=x\ntimeout: 1\n' >"$p/esp/limine.conf"
-zip=$t/smartroom-firmware-2026.11.17-aarch64-apple-silicon-mac-stable-os-package.zip
+zip=$t/smartroomcontroller-firmware-2026.11.17-aarch64-apple-silicon-mac-stable-os-package.zip
 (cd "$p" && bsdtar --format zip -cf "$zip" esp boot.img root.img)
 sha=$(sha256sum "$zip" | cut -d' ' -f1)
 pin_sha=$(printf '%064d' 0)
