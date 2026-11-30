@@ -101,7 +101,7 @@ for m in boot.img root.img esp/m1n1/boot.bin esp/EFI/BOOT/BOOTAA64.EFI esp/limin
   printf '%s\n' "$members" | grep -qx "$m" || die "payload has no $m"
 done
 case $(basename "$zip") in
-  smartroom-firmware-*) os_name="SmartRoom Firmware" ;;
+  smartroomcontroller-firmware-*) os_name="SmartRoom Firmware" ;;
   omarchy-*) os_name=Omarchy ;;
   *) die "not an Omarchy Mac payload name: $(basename "$zip")" ;;
 esac

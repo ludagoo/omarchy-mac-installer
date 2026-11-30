@@ -115,7 +115,7 @@ esac
 
 if [ -z "$payload" ]; then
   shopt -s nullglob
-  zips=("$image_dir"/smartroom-firmware-*-os-package.zip)
+  zips=("$image_dir"/smartroomcontroller-firmware-*-os-package.zip)
   shopt -u nullglob
   [ "${#zips[@]}" -eq 1 ] || die "pass --payload (found ${#zips[@]} firmware zips in $image_dir)"
   payload=${zips[0]}

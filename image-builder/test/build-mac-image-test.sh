@@ -1076,7 +1076,7 @@ pass "every image stages matched J700 board payloads from the canonical Stage 1 
   field() { :; }
   AURA_FIRST_STAGE=1
   OS_NAME="SmartRoom Firmware"
-  write_installer_data smartroom-firmware-test.zip "$scratch/aura-installer-data.json"
+  write_installer_data smartroomcontroller-firmware-test.zip "$scratch/aura-installer-data.json"
   python3 - "$scratch/aura-installer-data.json" <<'PY' || exit 1
 import json, sys
 data = json.load(open(sys.argv[1]))

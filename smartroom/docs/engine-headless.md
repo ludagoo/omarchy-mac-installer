@@ -82,7 +82,7 @@ ssh MAC 'mkdir -p omarchy-headless/smartroom/mac omarchy-headless/Engine omarchy
 scp smartroom/mac/engine-install MAC:omarchy-headless/smartroom/mac/
 scp Engine/source-lock.json MAC:omarchy-headless/Engine/
 scp Packaging/identity.conf MAC:omarchy-headless/Packaging/
-scp IMAGE/smartroom-firmware-*-os-package.zip IMAGE/installer_data.json MAC:/Users/Shared/smartroom-image/
+scp IMAGE/smartroomcontroller-firmware-*-os-package.zip IMAGE/installer_data.json MAC:/Users/Shared/smartroom-image/
 sed -n 's/^payload=//p' IMAGE/PROVENANCE      # name|size|sha256
 ```
 

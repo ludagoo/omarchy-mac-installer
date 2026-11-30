@@ -1491,12 +1491,12 @@ apply_smartroom() {
   # directory, and only then /etc/default/limine. A mismatch with checksums on
   # waits at "Press Y to continue" or a panic prompt. A room has neither.
   install -d -m 0755 "$target/etc/limine-entry-tool.d"
-  cat >"$target/etc/limine-entry-tool.d/zz-smartroom-firmware.conf" <<'EOF'
+  cat >"$target/etc/limine-entry-tool.d/zz-smartroomcontroller-firmware.conf" <<'EOF'
 # Loads after /etc/limine-entry-tool.conf and before /etc/default/limine.
 # First boot rewrites /etc/default/limine and keeps only TARGET_OS_NAME.
 ENABLE_VERIFICATION=no
 EOF
-  chmod 0644 "$target/etc/limine-entry-tool.d/zz-smartroom-firmware.conf"
+  chmod 0644 "$target/etc/limine-entry-tool.d/zz-smartroomcontroller-firmware.conf"
   # The words that turn a kernel failure into a reboot, and make systemd arm
   # the watchdog in the initramfs too (SmartRoom Firmware docs/boot-integrity-rollback.md,
   # smartroom_boot_safety_cmdline). The UKI line is derived from this file;
@@ -2076,7 +2076,7 @@ payload_name() {
   date=$(field resolved_at | cut -c1-10 | tr - .)
   # A lab image's payload says so in its name (mac-image-check PAYLOAD_NAME).
   [[ $profile == release ]] || lane_name=$lane-$profile
-  [[ $profile != smartroom ]] || { printf 'smartroom-firmware-%s-aarch64-apple-silicon-mac-%s-os-package.zip\n' "$date" "$lane"; return 0; }
+  [[ $profile != smartroom ]] || { printf 'smartroomcontroller-firmware-%s-aarch64-apple-silicon-mac-%s-os-package.zip\n' "$date" "$lane"; return 0; }
   printf 'omarchy-%s-aarch64-apple-silicon-mac-%s-os-package.zip\n' "$date" "${lane_name:-$lane}"
 }
 

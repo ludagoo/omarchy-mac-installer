@@ -18,7 +18,7 @@ builder=$installer/image-builder/bin/build-mac-image
 fail() { echo "FAIL zero-touch-boot: $*" >&2; exit 1; }
 
 run_at=$(grep -n '/var/tmp/smartroom-setup/run' "$builder" | head -n 1 | cut -d: -f1)
-drop_at=$(grep -n 'zz-smartroom-firmware.conf' "$builder" | head -n 1 | cut -d: -f1)
+drop_at=$(grep -n 'zz-smartroomcontroller-firmware.conf' "$builder" | head -n 1 | cut -d: -f1)
 panic_at=$(grep -n 'panic=10' "$builder" | head -n 1 | cut -d: -f1)
 [[ -n $run_at && -n $drop_at && -n $panic_at ]] || fail "the builder does not write the drop-in and panic=10"
 (( drop_at > run_at && panic_at > run_at )) ||
@@ -105,8 +105,8 @@ printf 'UKI\n' >"$esp/EFI/Linux/omarchy_linux-aurora.efi"
 printf 'timeout: 1\nquiet: yes\ninterface_branding: Omarchy Bootloader\n' >"$test_tmp/runtime/default/limine/limine.conf"
 printf 'ENABLE_VERIFICATION=yes\n' >"$etc/limine-entry-tool.conf"
 printf '%s\n' '# First boot rewrites /etc/default/limine and keeps only TARGET_OS_NAME.' \
-  'ENABLE_VERIFICATION=no' >"$etc/limine-entry-tool.d/zz-smartroom-firmware.conf"
-cp "$etc/limine-entry-tool.d/zz-smartroom-firmware.conf" "$test_tmp/drop-in"
+  'ENABLE_VERIFICATION=no' >"$etc/limine-entry-tool.d/zz-smartroomcontroller-firmware.conf"
+cp "$etc/limine-entry-tool.d/zz-smartroomcontroller-firmware.conf" "$test_tmp/drop-in"
 printf '%s\n' \
   'GRUB_VIDEO_BACKEND="efi_gop"' \
   'GRUB_CMDLINE_LINUX="zswap.enabled=0 rootfstype=btrfs rootflags=x-systemd.device-timeout=0"' \
@@ -155,7 +155,7 @@ OMARCHY_IMAGE_BOOT_REBUILD="$request" leaf || fail "limine-boot.sh failed on the
 grep -qx omarchy-mac-limine-deploy "$calls" || fail "first boot did not run omarchy-mac-limine-deploy ($(cat "$calls"))"
 [[ -f $request ]] || fail "first boot did not defer the UKI rebuild"
 ! grep -qx limine-update "$calls" || fail "first boot rebuilt the UKI itself"
-cmp -s "$etc/limine-entry-tool.d/zz-smartroom-firmware.conf" "$test_tmp/drop-in" ||
+cmp -s "$etc/limine-entry-tool.d/zz-smartroomcontroller-firmware.conf" "$test_tmp/drop-in" ||
   fail "first boot rewrote the checksum drop-in"
 ! grep -q '^ENABLE_VERIFICATION=' "$etc/limine" ||
   fail "first boot put ENABLE_VERIFICATION back into /etc/default/limine"
