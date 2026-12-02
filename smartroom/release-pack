@@ -30,7 +30,14 @@ done
 [[ ! -e $out ]] || { echo "$out exists" >&2; exit 1; }
 mkdir -p "$work"
 top=$work/top
-cleanup() { umount "$top" 2>/dev/null || true; }
+cleanup() {
+  umount "$top" 2>/dev/null || true
+  # systemd-run leaves this tree owned by root. The runner cannot clean it,
+  # and the next checkout dies on it.
+  if [[ -n ${SUDO_USER:-} && $SUDO_USER != root && -d $work ]]; then
+    chown -R -- "$SUDO_USER:" "$work" || true
+  fi
+}
 trap cleanup EXIT
 rm -rf "$work/x"
 mkdir -p "$work/x" "$top"
