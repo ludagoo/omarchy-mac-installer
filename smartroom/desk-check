@@ -265,6 +265,10 @@ sys.exit(open(sys.argv[2], "rb").read() not in open(sys.argv[1], "rb").read())' 
     check "$word is on the Limine command line the UKI boots" \
       bash -c 'printf "%s\n" "$1" | grep -Fq -- " $2"' _ " $cmdline" "$word"
   done
+  # The room's USB kit stays awake: usbcore is built into linux-aurora, so the
+  # command line is the only place that sets usbcore.autosuspend.
+  check "usbcore.autosuspend=-1 is on the Limine command line the UKI boots" \
+    bash -c 'printf "%s\n" "$1" | grep -Eq "(^|[[:space:]])usbcore\.autosuspend=-1([[:space:]]|$)"' _ "$cmdline"
   check "systemd watchdog drop-in (RuntimeWatchdogSec, CrashAction=reboot)" \
     bash -c 'grep -q "^RuntimeWatchdogSec=" "$1" && grep -qx "CrashAction=reboot" "$1"' _ "$m/etc/systemd/system.conf.d/smartroom-watchdog.conf"
   check "panic/oops/hung-task sysctls" grep -q 'kernel.hung_task_panic' "$m/etc/sysctl.d/10-smartroom-panic.conf"
