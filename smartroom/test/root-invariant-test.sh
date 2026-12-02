@@ -23,6 +23,7 @@ grep -qE '^smartroom-release([[:space:]]|$)' "$sr/room/packages" && ok "the imag
 grep -q 'build-release --id "$id" --out "$out" --source-path "$top/@" --line studio' "$sr/release-pack" &&
   ok "release-pack uses the image's build-release" || bad "release-pack does not use build-release"
 grep -q 'check-root "$out/root.btrfs.zst"' "$sr/release-pack" && ok "release-pack checks the stream it made" || bad "release-pack does not check the stream"
+grep -q 'chown -R -- "\$SUDO_USER:" "\$work"' "$sr/release-pack" && ok "release-pack returns its work tree to the runner" || bad "release-pack leaves its work tree owned by root"
 if grep -v '^[[:space:]]*#' "$sr/release-pack" | grep -nE 'btrfs send|rsync|btrfs subvolume snapshot'; then bad "release-pack sends or copies a root itself"; else ok "release-pack never sends a root itself"; fi
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 code() { set +e; bash "$sr/release-pack" "$@" >"$t/out" 2>&1; echo $?; set -e; }
