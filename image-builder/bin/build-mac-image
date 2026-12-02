@@ -1520,8 +1520,10 @@ add_safety_words() {
 
 # Same list as smartroom_boot_safety_cmdline in the firmware's install-lib.sh
 # (smartroom/test/zero-touch-boot-test.sh compares the two when a firmware
-# checkout is at hand).
-SMARTROOM_SAFETY_CMDLINE='panic=10 oops=panic softlockup_panic=1 systemd.watchdog_sec=30 fsck.repair=preen'
+# checkout is at hand). usbcore.autosuspend=-1 keeps the room's USB kit awake:
+# usbcore is built into linux-aurora (CONFIG_USB=y), so the modprobe.d options
+# line is never read and only the command line sets the parameter.
+SMARTROOM_SAFETY_CMDLINE='panic=10 oops=panic softlockup_panic=1 systemd.watchdog_sec=30 fsck.repair=preen usbcore.autosuspend=-1'
 
 # $1 /etc/default/grub  $2 one word. True when GRUB_CMDLINE_LINUX_DEFAULT has it.
 grub_default_has_word() {
