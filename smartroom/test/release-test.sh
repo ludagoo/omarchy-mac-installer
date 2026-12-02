@@ -91,12 +91,15 @@ refuse_build() {
   grep -q "$want" "$s/cli.err" || bad "build-image ($*): $(<"$s/cli.err")"
   [[ ! -e $s/cli-out ]] || bad "a refused build-image wrote an output directory"
 }
-refuse_build 'not YYYY.MM.DD' --release-version 2026.11.20-studio
+refuse_build 'YYYY.MM.DD.HHMM-(studio|mini)-(dev|production) or YYYY.MM.DD' --release-version 2026.11.20-studio
 refuse_build 'not a studio release' --release-version 2026.11.20-mini-dev
 refuse_build 'the channel is production' --channel production --release-version 2026.11.27-studio-dev
-refuse_build 'not YYYY.MM.DD' --release-version 2026.11.27-studio-dev-bb
-refuse_build 'not YYYY.MM.DD' --release-version 2026.11.20-studio-edge
+refuse_build 'YYYY.MM.DD.HHMM-(studio|mini)-(dev|production) or YYYY.MM.DD' --release-version 2026.11.27-studio-dev-bb
+refuse_build 'YYYY.MM.DD.HHMM-(studio|mini)-(dev|production) or YYYY.MM.DD' --release-version 2026.11.20-studio-edge
 refuse_build 'channel must be dev or production' --channel edge --release-version 2026.11.27-studio-edge
+refuse_build 'YYYY.MM.DD.HHMM-(studio|mini)-(dev|production) or YYYY.MM.DD' --release-version 2026.12.02.2529-studio-dev
+refuse_build 'YYYY.MM.DD.HHMM-(studio|mini)-(dev|production) or YYYY.MM.DD' --release-version 2026.12.02.1529-studio-dev-b
+refuse_build 'not a studio release' --release-version 2026.12.02.1529-mini-dev
 refuse_build 'builds no release' --dev --channel dev
 refuse_build 'builds no release' --dev --defer-channel-sign
 grep -q -- '--defer-channel-sign) defer_sign=1' "$here/../build-image" || bad "build-image has --defer-channel-sign"
@@ -105,6 +108,10 @@ if cli_err --legacy-id --release-version 2026.11.20-studio-edge; then bad "--leg
 grep -q 'missing an option' "$s/cli.err" || bad "--legacy-id did not reach the option check: $(<"$s/cli.err")"
 if cli_err --release-version 2026.11.27-studio-dev-b; then bad "a one-letter suffix must still need the rest of the options"; fi
 grep -q 'missing an option' "$s/cli.err" || bad "a suffixed dev id did not reach the option check: $(<"$s/cli.err")"
+if cli_err --release-version 2026.12.02.1529-studio-dev; then bad "a minute id must still need the rest of the options"; fi
+grep -q 'missing an option' "$s/cli.err" || bad "a minute id did not reach the option check: $(<"$s/cli.err")"
+if cli_err --channel production --release-version 2026.12.02.1529-studio-production; then bad "a minute production id must still need the rest of the options"; fi
+grep -q 'missing an option' "$s/cli.err" || bad "a minute production id did not reach the option check: $(<"$s/cli.err")"
 if cli_err --channel production --release-version 2026.11.27-studio-production; then bad "a production id must still need the rest of the options"; fi
 grep -q 'missing an option' "$s/cli.err" || bad "a production id did not reach the option check: $(<"$s/cli.err")"
 if cli_err; then bad "the default id must still need the rest of the options"; fi
